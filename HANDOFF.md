@@ -1,7 +1,7 @@
 # Handoff — iOS mediation adapters 4.8.1
 
-Status as of 2026-10-13. Release **prepared and committed, not released**: no tag, no
-`pod trunk push`.
+Status as of 2026-10-13. **Released 4.8.1**: tag `4.8.1` pushed (SPM), all five podspecs on
+CocoaPods trunk.
 
 ## State
 
@@ -31,13 +31,18 @@ export XCODE_XCCONFIG_FILE=/tmp/ios15.xcconfig
 
 With it all five podspecs pass. Use the same environment for `pod trunk push`.
 
-## Release steps (when instructed)
+## Release 4.8.1 — done (2026-10-13)
 
-1. `git push`, then `git tag 4.8.1` and `git push origin 4.8.1` — SPM releases from the tag.
-2. Only after the tag is on GitHub, with `XCODE_XCCONFIG_FILE` set:
-   `pod trunk push <name>-DIO-Adapter.podspec --allow-warnings` for GAM, AppLovin, IronSource,
-   TopOn, TradPlus (trunk session valid until 2027-02-18). Trunk versions cannot be overwritten.
-3. Update the publisher docs (`~/Desktop/Docs/wp-documentation`, iOS adapters page) to 4.8.1.
+- `git push`, tag `4.8.1` pushed — SPM release.
+- `pod trunk push --allow-warnings` with `XCODE_XCCONFIG_FILE` for all five podspecs. Every push
+  ended with "Calling the GitHub commit API timed out", yet all five `4.8.1` specs are in
+  `CocoaPods/Specs` (checked on GitHub). `pod trunk info` showed 4.8.1 for four of them right away;
+  IronSource lagged. The CDN index (`pod install`) catches up in about 20 minutes. If "timed out"
+  appears again: check `CocoaPods/Specs` before pushing again — trunk never overwrites a version.
+
+## Next steps
+
+- Update the publisher docs (`~/Desktop/Docs/wp-documentation`, iOS adapters page) to 4.8.1.
 
 ## Open problems
 
