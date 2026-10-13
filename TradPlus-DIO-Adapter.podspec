@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
     s.name             = 'TradPlus-DIO-Adapter'
-    s.version          = '4.8.0'
+    s.version          = '4.8.1'
     s.summary          = 'DIO Adapter for mediating through TradPlus'
     s.homepage         = 'https://www.display.io/'
     s.license          = { :type => 'Apache-2.0', :file => 'LICENSE' }
@@ -14,7 +14,7 @@ Pod::Spec.new do |s|
     end
     s.subspec 'Network' do |ns|
         ns.source_files = 'TradPlus/*.{h,m}'
-        ns.dependency 'DIOSDK', '>= 4.8.0'
+        ns.dependency 'DIOSDK', '>= 4.8.1'
         ns.dependency 'TradPlusAdSDK', '>= 15.12.1'
         ns.dependency 'TradPlusAdSDK/TPCrossAdapter', '>= 15.12.1'
     end

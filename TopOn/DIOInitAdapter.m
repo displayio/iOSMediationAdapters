@@ -27,7 +27,7 @@
 }
 
 + (NSString *)adapterVersion {
-    return @"1.0.0";
+    return [[DIOController sharedInstance] getSDKVersion];
 }
 
 @end

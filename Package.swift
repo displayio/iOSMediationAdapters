@@ -41,7 +41,7 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/displayio/DIOSDK.git",
-            from: "4.7.1"
+            from: "4.8.1"
         ),
         .package(
             url: "https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git",

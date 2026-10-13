@@ -16,7 +16,7 @@ Lets you serve DIOSDK ads through third-party mediation platforms.
 | TopOn | `TopOn-DIO-Adapter` | — | `TPNiOS` >= 6.0, `TPNMediationAdxSmartdigimktAdapter` >= 6.0 |
 | TradPlus | `TradPlus-DIO-Adapter` | `TradPlus-DIO-Adapter` | `TradPlusAdSDK` >= 15.12.1 |
 
-All adapters require **`DIOSDK` >= 4.7.1**, except **TradPlus** which requires **`DIOSDK` >= 4.8.0** (iOS 15+).
+All adapters require **`DIOSDK` >= 4.8.1** and iOS 15.0+.
 
 ---
 
@@ -45,7 +45,7 @@ pod 'TradPlus-DIO-Adapter'
    https://github.com/displayio/iOSMediationAdapters
    ```
 
-3. Pick a version (e.g. `4.7.1`).
+3. Pick a version (e.g. `4.8.1`).
 4. Select the products you need:
    - `GAM-DIO-Adapter`
    - `GAM-DIO-Adapter-WithoutFBAudienceNetwork` (variant without FBAudienceNetwork)
@@ -59,7 +59,7 @@ pod 'TradPlus-DIO-Adapter'
 
 ## 📋 Requirements
 
-- iOS 13.0+ (iOS 15.0+ for the TradPlus adapter / any adapter used via SPM with DIOSDK 4.8.0)
+- iOS 15.0+
 - Swift 5.9 or higher
 - Xcode 15+
 
