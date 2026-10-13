@@ -20,19 +20,33 @@ from its development repo, which has the test app:
 | `TopOn/` | `TopOn-DIO-Adapter` (CocoaPods only — TPN has no Swift package) | `~/Desktop/iOSWork/TopOnIOS/TopOnAdapter` |
 | `TradPlus/` | `TradPlus-DIO-Adapter` | `~/Desktop/iOSWork/TradPlusIOS/TradPlusAdapter` |
 
-`GAM-NOFAN/` is identical to `GAM/`; only the SPM target links `DIOSDK-WithoutFBAudienceNetwork`.
+### FBAudienceNetwork (Meta) variants
+
+- CocoaPods: every podspec depends on `DIOSDK`, whose default subspec `Full` brings FBAudienceNetwork.
+  There is no CocoaPods variant without Meta.
+- SPM: only GAM has a variant without Meta — product `GAM-DIO-Adapter-WithoutFBAudienceNetwork`,
+  target `DIOGAMAdapterNoFAN`, built from `GAM-NOFAN/` against `DIOSDK-WithoutFBAudienceNetwork`.
+  No other adapter needs one; do not add them unless asked.
+- **The GAM variant without Meta must keep working** — publishers depend on it.
+- `GAM-NOFAN/` is a byte-for-byte copy of `GAM/`. It exists because SPM rejects two targets sharing
+  one source folder ("overlapping sources", fixed in 4.5.5) — do not point both targets at `GAM/`.
+- Check on every release: `diff -rq GAM GAM-NOFAN` is empty, and the build log of the
+  `GAM-DIO-Adapter-WithoutFBAudienceNetwork` scheme contains no `FBAudienceNetwork-product` target.
 
 ## Release flow
 
-1. Copy the adapter sources from the development repo; `diff -rq <folder> <dev folder>` must be empty
-   (`GAM-NOFAN` too).
+1. Copy the adapter sources from the development repo into its folder and into `GAM-NOFAN/` for GAM;
+   `diff -rq <folder> <dev folder>` must be empty, and so must `diff -rq GAM GAM-NOFAN`.
 2. Bump every podspec `s.version` and `DIOSDK >= …` to the DIO SDK version; bump the `DIOSDK`
    minimum in `Package.swift`; update `README.md`, `CHANGELOG.md`, `HANDOFF.md`.
-3. Validate: `pod lib lint <podspec> --quick` for each podspec, and
-   `xcodebuild -scheme <SPM product> -destination 'generic/platform=iOS Simulator' build` for each
-   SPM product.
-4. Commit, tag the exact version (`4.8.1`, no prefix), push with tags, `pod trunk push` each podspec.
-   SPM picks the release up from the tag.
+3. Validate: `pod lib lint <podspec> --allow-warnings --skip-tests` (full, with compilation) for each
+   podspec; `xcodebuild -scheme <SPM product> -destination 'generic/platform=iOS Simulator' build`
+   for each SPM product; the Meta check above.
+4. Commit, push, tag the exact version (`4.8.1`, no prefix) and push the tag — SPM releases from the
+   tag.
+5. Only after the tag is on GitHub: `pod trunk push <podspec> --allow-warnings` for each podspec
+   (trunk fetches the sources by the tag). Trunk versions cannot be overwritten — a mistake means a
+   new version.
 
 ## Versions & docs (rules)
 

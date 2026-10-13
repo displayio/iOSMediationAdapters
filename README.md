@@ -18,6 +18,10 @@ Lets you serve DIOSDK ads through third-party mediation platforms.
 
 All adapters require **`DIOSDK` >= 4.8.1** and iOS 15.0+.
 
+### Without FBAudienceNetwork (Meta)
+
+By default every adapter pulls in `DIOSDK` together with `FBAudienceNetwork`. The Google Ad Manager adapter is also available without it, through SPM only: add the `GAM-DIO-Adapter-WithoutFBAudienceNetwork` product instead of `GAM-DIO-Adapter` (never both). It depends on `DIOSDK-WithoutFBAudienceNetwork`; if the app still wants Meta demand, it adds `FBAudienceNetwork` itself, in any version.
+
 ---
 
 ## 🚀 Installation
