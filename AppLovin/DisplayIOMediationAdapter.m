@@ -9,6 +9,11 @@
 #import <DIOSDK/DIOController.h>
 #import <DIOSDK/DIOPlacement.h>
 #import <DIOSDK/DIOInterstitialPlacement.h>
+#import <DIOSDK/DIOBannerPlacement.h>
+#import <DIOSDK/DIOInFeedPlacement.h>
+#import <DIOSDK/DIOInterscrollerPlacement.h>
+#import <DIOSDK/DIOInterswipePlacement.h>
+#import <DIOSDK/DIOInlinePlacement.h>
 
 
 @implementation DisplayIOMediationAdapter {
@@ -47,6 +52,17 @@
     return [DIOController sharedInstance].getSDKVersion;
 }
 
+- (BOOL)isAdViewPlacement:(DIOPlacement *)placement
+{
+    if ([placement isKindOfClass:[DIOInterswipePlacement class]]) {
+        return NO;
+    }
+    return [placement isKindOfClass:[DIOBannerPlacement class]]
+        || [placement isKindOfClass:[DIOInFeedPlacement class]]
+        || [placement isKindOfClass:[DIOInterscrollerPlacement class]]
+        || [placement isKindOfClass:[DIOInlinePlacement class]];
+}
+
 - (void)destroy
 {
     if (dioInterstitialAd != nil && dioInterstitialAd.impressed) {
@@ -68,7 +84,8 @@
     
     DIOPlacement *placement = [[DIOController sharedInstance] placementWithId:placementId];
     if (![placement isKindOfClass:[DIOInterstitialPlacement class]]) {
-        [delegate didFailToLoadInterstitialAdWithError:MAAdapterError.internalError];
+        [self log: @"Placement %@ is not an interstitial placement", placementId];
+        [delegate didFailToLoadInterstitialAdWithError:MAAdapterError.invalidConfiguration];
         return;
     }
     DIOAdRequest *adRequest = [parameters localExtraParameters][DIO_AD_REQUEST];
@@ -111,12 +128,12 @@
                     [delegate didClickInterstitialAd];
                     break;
                 }
-                case DIOAdEventOnClosed:
-                case DIOAdEventOnAdCompleted:{
+                case DIOAdEventOnClosed:{
                     [delegate didHideInterstitialAd];
                     break;
                 }
                 case DIOAdEventOnAdStarted:
+                case DIOAdEventOnAdCompleted:
                 case DIOAdEventOnSwipedOut:
                 case DIOAdEventOnSnapped:
                 case DIOAdEventOnMuted:
@@ -136,7 +153,8 @@
     
     DIOPlacement *placement = [[DIOController sharedInstance] placementWithId:placementId];
     if (![placement isKindOfClass:[DIOInterstitialPlacement class]]) {
-        [delegate didFailToLoadRewardedAdWithError:MAAdapterError.internalError];
+        [self log: @"Placement %@ is not an interstitial placement", placementId];
+        [delegate didFailToLoadRewardedAdWithError:MAAdapterError.invalidConfiguration];
         return;
     }
     DIOAdRequest *adRequest = [parameters localExtraParameters][DIO_AD_REQUEST];
@@ -207,6 +225,11 @@
     DIOPlacement *placement = [[DIOController sharedInstance] placementWithId:placementId];
     if (placement == nil) {
         [delegate didFailToLoadAdViewAdWithError:MAAdapterError.internalError];
+        return;
+    }
+    if (![self isAdViewPlacement:placement]) {
+        [self log: @"Placement %@ is not supported for ad view formats", placementId];
+        [delegate didFailToLoadAdViewAdWithError:MAAdapterError.invalidConfiguration];
         return;
     }
     DIOAdRequest *adRequest = [parameters localExtraParameters][DIO_AD_REQUEST];

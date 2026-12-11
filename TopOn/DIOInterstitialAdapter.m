@@ -22,6 +22,14 @@
         [self.adStatusBridge atOnAdLoadFailed:error adExtra:nil];
         return;
     }
+    if (!([placement isKindOfClass:[DIOInterstitialPlacement class]])) {
+        NSString *message = [NSString stringWithFormat:@"Placement %@ (%@) is not supported for this ad format",
+                             placementId, NSStringFromClass(placement.class)];
+        NSError *error = [NSError errorWithDomain:@"DIOErrorDomain" code:kDIOErrorMisc
+                                         userInfo:@{NSLocalizedDescriptionKey: message}];
+        [self.adStatusBridge atOnAdLoadFailed:error adExtra:nil];
+        return;
+    }
 
     DIOAdRequest *adRequest = [placement newAdRequest];
 

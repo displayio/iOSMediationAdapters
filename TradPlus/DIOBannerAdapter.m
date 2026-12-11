@@ -20,9 +20,16 @@
     [self AdBannerSizeDidChange:[self sizeForAd:ad]];
 }
 
+- (BOOL)supportsPlacement:(DIOPlacement *)placement {
+    return [placement isKindOfClass:[DIOBannerPlacement class]]
+        || [placement isKindOfClass:[DIOInFeedPlacement class]]
+        || [placement isKindOfClass:[DIOInterscrollerPlacement class]]
+        || [placement isKindOfClass:[DIOInlinePlacement class]];
+}
+
 - (CGSize)sizeForAd:(DIOAd *)ad {
     NSString *type = ad.adUnitType;
-    if ([type isEqualToString:INTERSCROLLER]) {
+    if ([type isEqualToString:INTERSCROLLER] || [type isEqualToString:INTERSWIPE]) {
         return [self fullscreenSize];
     }
     if ([type isEqualToString:INFEED]) {

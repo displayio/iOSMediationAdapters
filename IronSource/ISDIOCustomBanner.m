@@ -30,17 +30,19 @@
         return;
     }
     DIOPlacement *placement = [[DIOController sharedInstance] placementWithId:placementId];
-    if (placement == nil || [placement isKindOfClass:[DIOInterstitialPlacement class]]
-        || [placement isKindOfClass:[DIORewardedVideoPlacement class]]) {
+    BOOL isBannerPlacement = [placement isKindOfClass:[DIOBannerPlacement class]];
+    BOOL isRectanglePlacement = [placement isKindOfClass:[DIOInFeedPlacement class]];
+    BOOL isSupported = isBannerPlacement || isRectanglePlacement
+        || [placement isKindOfClass:[DIOInlinePlacement class]]
+        || ([placement isKindOfClass:[DIOInterscrollerPlacement class]]
+            && ![placement isKindOfClass:[DIOInterswipePlacement class]]);
+    if (placement == nil || !isSupported) {
         [delegate adDidFailToLoadWithErrorType:ISAdapterErrorTypeInternal
                                      errorCode:ISAdapterErrorInternal
-                                  errorMessage:@"No placement or placement is not an Inline type"];
+                                  errorMessage:[NSString stringWithFormat:@"Placement %@ is not supported for banner ads", placementId]];
         return;
     }
     BOOL isRectangleSize = size.height >= 250;
-    BOOL isBannerPlacement = [placement isKindOfClass:[DIOBannerPlacement class]];
-    BOOL isRectanglePlacement = [placement isKindOfClass:[DIOInFeedPlacement class]]
-        || [placement isKindOfClass:[DIOMediumRectanglePlacement class]];
     if ((isBannerPlacement && isRectangleSize) || (isRectanglePlacement && !isRectangleSize)) {
         [delegate adDidFailToLoadWithErrorType:ISAdapterErrorTypeInternal
                                      errorCode:ISAdapterErrorInternal
@@ -56,15 +58,23 @@
                 [ad finish];
                 return;
             }
+            NSString *adUnitType = ad.adUnitType;
+            if (![adUnitType isEqualToString:BANNER] && ![adUnitType isEqualToString:INFEED]
+                && ![adUnitType isEqualToString:INTERSCROLLER]) {
+                [ad finish];
+                [delegate adDidFailToLoadWithErrorType:ISAdapterErrorTypeInternal
+                                             errorCode:ISAdapterErrorInternal
+                                          errorMessage:[NSString stringWithFormat:@"Unsupported ad type %@", adUnitType]];
+                return;
+            }
             self.inlineAd = ad;
             [self handleInlineAdEvents:ad andNotifyDelegate:delegate];
             UIView *adView = [ad view];
-            NSString *adUnitType = ad.adUnitType;
             if ([adUnitType isEqualToString:BANNER]) {
                 adView.frame = CGRectMake(0, 0, 320, 50);
                 [adView.widthAnchor constraintEqualToConstant:320].active = YES;
                 [adView.heightAnchor constraintEqualToConstant:50].active = YES;
-            } else if ([adUnitType isEqualToString:INFEED] || [adUnitType isEqualToString:MEDIUMRECTANGLE]) {
+            } else if ([adUnitType isEqualToString:INFEED]) {
                 adView.frame = CGRectMake(0, 0, 300, 250);
                 [adView.widthAnchor constraintEqualToConstant:300].active = YES;
                 [adView.heightAnchor constraintEqualToConstant:250].active = YES;

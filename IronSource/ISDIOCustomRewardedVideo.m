@@ -31,13 +31,6 @@
         DIOAdRequest *adRequest = [placement newAdRequest];
 
         [adRequest requestAdWithAdReceivedHandler:^(DIOAd *ad) {
-            if (![ad isKindOfClass:DIOInterstitialVast.class] && ![ad isKindOfClass:DIOInterstitialAudio.class]) {
-                [ad finish];
-                [delegate adDidFailToLoadWithErrorType:ISAdapterErrorTypeNoFill
-                                             errorCode:ISAdapterErrorInternal
-                                          errorMessage:@"Received a non-rewardable creative"];
-                return;
-            }
             self.rewardedAd = ad;
             self.rewardGranted = NO;
             [delegate adDidLoad];

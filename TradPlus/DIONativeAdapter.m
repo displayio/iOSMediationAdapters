@@ -10,6 +10,10 @@
 
 @implementation DIONativeAdapter
 
+- (BOOL)supportsPlacement:(DIOPlacement *)placement {
+    return [placement isKindOfClass:[DIONativePlacement class]];
+}
+
 - (id<DIONativeAdInterface>)nativeAd {
     if ([self.loadedAd conformsToProtocol:@protocol(DIONativeAdInterface)]) {
         return (id<DIONativeAdInterface>)self.loadedAd;

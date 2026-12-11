@@ -24,6 +24,17 @@
         [self.adStatusBridge atOnAdLoadFailed:error adExtra:nil];
         return;
     }
+    if (!([placement isKindOfClass:[DIOBannerPlacement class]]
+          || [placement isKindOfClass:[DIOInFeedPlacement class]]
+          || [placement isKindOfClass:[DIOInterscrollerPlacement class]]
+          || [placement isKindOfClass:[DIOInlinePlacement class]])) {
+        NSString *message = [NSString stringWithFormat:@"Placement %@ (%@) is not supported for this ad format",
+                             placementId, NSStringFromClass(placement.class)];
+        NSError *error = [NSError errorWithDomain:@"DIOErrorDomain" code:kDIOErrorMisc
+                                         userInfo:@{NSLocalizedDescriptionKey: message}];
+        [self.adStatusBridge atOnAdLoadFailed:error adExtra:nil];
+        return;
+    }
 
     [self setupInterscrollerConfig:localExtra placement:placement];
 
@@ -33,6 +44,16 @@
     [adRequest requestAdWithAdReceivedHandler:^(DIOAd *ad) {
         __strong typeof(weakSelf) strongSelf = weakSelf;
         if (!strongSelf) return;
+
+        CGSize adSize = [strongSelf adSizeForAdUnitType:ad.adUnitType];
+        if (CGSizeEqualToSize(adSize, CGSizeZero)) {
+            [ad finish];
+            NSString *message = [NSString stringWithFormat:@"Unsupported ad type %@", ad.adUnitType];
+            NSError *err = [NSError errorWithDomain:@"DIOErrorDomain" code:kDIOErrorMisc
+                                           userInfo:@{NSLocalizedDescriptionKey: message}];
+            [strongSelf.adStatusBridge atOnAdLoadFailed:err adExtra:nil];
+            return;
+        }
 
         strongSelf.loadedAd = ad;
         UIView *adView = [ad view];
@@ -73,7 +94,6 @@
             extra[ATAdSendC2SCurrencyTypeKey] = @(ATBiddingCurrencyTypeUS);
         }
 
-        CGSize adSize = [strongSelf adSizeForAdUnitType:ad.adUnitType];
         DIOTopOnWrapper *wrapper = [[DIOTopOnWrapper alloc] initWithAdView:adView adSize:adSize];
         [strongSelf.adStatusBridge atOnBannerAdLoadedWithView:wrapper adExtra:extra];
     } noAdHandler:^(NSError *error) {
@@ -132,9 +152,9 @@
 - (CGSize)adSizeForAdUnitType:(NSString *)adUnitType {
     if ([adUnitType isEqualToString:BANNER]) {
         return CGSizeMake(320, 50);
-    } else if ([adUnitType isEqualToString:INFEED] || [adUnitType isEqualToString:MEDIUMRECTANGLE]) {
+    } else if ([adUnitType isEqualToString:INFEED]) {
         return CGSizeMake(300, 250);
-    } else if ([adUnitType isEqualToString:INTERSCROLLER]) {
+    } else if ([adUnitType isEqualToString:INTERSCROLLER] || [adUnitType isEqualToString:INTERSWIPE]) {
         CGRect screenBounds = [UIScreen mainScreen].bounds;
         return CGSizeMake(screenBounds.size.width, screenBounds.size.height);
     }
@@ -144,7 +164,7 @@
 #pragma mark - Interscroller Config
 
 - (void)setupInterscrollerConfig:(NSDictionary *)localExtra placement:(DIOPlacement *)placement {
-    if ([placement.type isEqualToString:INTERSCROLLER]) {
+    if ([placement isKindOfClass:[DIOInterscrollerPlacement class]]) {
         [self applyInterscrollerSettings:localExtra placement:(DIOInterscrollerPlacement *)placement];
     } else if ([placement.type isEqualToString:INLINE]) {
         DIOInlinePlacement *inlinePlacement = (DIOInlinePlacement *)placement;

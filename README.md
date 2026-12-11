@@ -7,40 +7,25 @@ Lets you serve DIOSDK ads through third-party mediation platforms.
 
 ## 📦 Available adapters
 
-| Adapter | CocoaPods | SPM | Network SDK |
-|---|---|---|---|
-| Google Ad Manager | `GAM-DIO-Adapter` | `GAM-DIO-Adapter` | `Google-Mobile-Ads-SDK` >= 12.0 |
-| Google Ad Manager (no FBAudienceNetwork) | — | `GAM-DIO-Adapter-WithoutFBAudienceNetwork` | `Google-Mobile-Ads-SDK` >= 12.0 |
-| AppLovin MAX | `AppLovin-DIO-Adapter` | `AppLovin-DIO-Adapter` | `AppLovinSDK` >= 12.0 |
-| IronSource (LevelPlay) | `IronSource-DIO-Adapter` | `IronSource-DIO-Adapter` | `IronSourceSDK` >= 9.0 |
-| TopOn | `TopOn-DIO-Adapter` | — | `TPNiOS` >= 6.0, `TPNMediationAdxSmartdigimktAdapter` >= 6.0 |
-| TradPlus | `TradPlus-DIO-Adapter` | `TradPlus-DIO-Adapter` | `TradPlusAdSDK` >= 15.12.1 |
+Every adapter comes in two Swift Package Manager products: with Meta Audience Network (`FBAudienceNetwork`) and without it.
 
-All adapters require **`DIOSDK` >= 4.8.1** and iOS 15.0+.
+| Adapter | SPM product | Without FBAudienceNetwork | Network SDK |
+|---|---|---|---|
+| Google Ad Manager | `GAM-DIO-Adapter` | `GAM-DIO-Adapter-WithoutFBAudienceNetwork` | Google Mobile Ads 12.x–13.x |
+| AppLovin MAX | `AppLovin-DIO-Adapter` | `AppLovin-DIO-Adapter-WithoutFBAudienceNetwork` | AppLovinSDK 12.x–13.x |
+| IronSource (LevelPlay) | `IronSource-DIO-Adapter` | `IronSource-DIO-Adapter-WithoutFBAudienceNetwork` | LevelPlay (`UnityMediationSDK`) >= 9.0 |
+| TopOn | `TopOn-DIO-Adapter` | `TopOn-DIO-Adapter-WithoutFBAudienceNetwork` | `TPNiOS` >= 6.5.94, `TPNMediationAdxSmartdigimktAdapter` >= 60587.2.10 |
+| TradPlus | `TradPlus-DIO-Adapter` | `TradPlus-DIO-Adapter-WithoutFBAudienceNetwork` | `TradPlusAdSDK` >= 15.20.0 |
+
+All adapters require **`DIOSDK` >= 4.8.4** and iOS 15.0+. The adapter version always equals the DIOSDK version.
 
 ### Without FBAudienceNetwork (Meta)
 
-By default every adapter pulls in `DIOSDK` together with `FBAudienceNetwork`. The Google Ad Manager adapter is also available without it, through SPM only: add the `GAM-DIO-Adapter-WithoutFBAudienceNetwork` product instead of `GAM-DIO-Adapter` (never both). It depends on `DIOSDK-WithoutFBAudienceNetwork`; if the app still wants Meta demand, it adds `FBAudienceNetwork` itself, in any version.
+The default products pull in `DIOSDK` together with `FBAudienceNetwork`. The `…-WithoutFBAudienceNetwork` products depend on `DIOSDK-WithoutFBAudienceNetwork` instead; if the app still wants Meta demand, it adds `FBAudienceNetwork` itself, in any version. Add one variant per adapter, never both.
 
 ---
 
-## 🚀 Installation
-
-### 🔹 CocoaPods
-
-Add the adapter(s) you need to your `Podfile`:
-
-```ruby
-pod 'GAM-DIO-Adapter'
-pod 'AppLovin-DIO-Adapter'
-pod 'IronSource-DIO-Adapter'
-pod 'TopOn-DIO-Adapter'
-pod 'TradPlus-DIO-Adapter'
-```
-
-`DIOSDK` and the network SDK are pulled in automatically.
-
-### 🔹 Swift Package Manager
+## 🚀 Installation (Swift Package Manager)
 
 1. In Xcode: **File > Add Packages...**
 2. Enter URL:
@@ -49,15 +34,13 @@ pod 'TradPlus-DIO-Adapter'
    https://github.com/displayio/iOSMediationAdapters
    ```
 
-3. Pick a version (e.g. `4.8.1`).
-4. Select the products you need:
-   - `GAM-DIO-Adapter`
-   - `GAM-DIO-Adapter-WithoutFBAudienceNetwork` (variant without FBAudienceNetwork)
-   - `AppLovin-DIO-Adapter`
-   - `IronSource-DIO-Adapter`
-   - `TradPlus-DIO-Adapter`
+3. Pick version `4.8.4` (Up to Next Major).
+4. Select the products you need, one variant per adapter.
+5. Add `-ObjC` to **Build Settings → Other Linker Flags**: the mediation SDKs create the adapters by class name, and without `-ObjC` the linker strips them.
 
-> ⚠️ `TopOn-DIO-Adapter` is **CocoaPods-only** — TPN's SDK doesn't ship a Swift Package.
+`DIOSDK` and the network SDK are pulled in automatically.
+
+> CocoaPods is no longer supported: CocoaPods Trunk became read-only on 2 December 2026, and DIOSDK is distributed through SPM only. The last CocoaPods release of the adapters is 4.8.1.
 
 ---
 

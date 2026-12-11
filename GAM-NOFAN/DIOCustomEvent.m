@@ -106,6 +106,24 @@ static NSString *const PLACEMENT_ID = @"placementID";
     return request;
 }
 
+- (NSError *)unsupportedPlacementError:(DIOPlacement *)placement placementID:(NSString *)placementID {
+    NSString *message = [NSString stringWithFormat:@"Placement %@ (%@) is not supported for this ad format",
+                         placementID, NSStringFromClass(placement.class)];
+    return [NSError errorWithDomain:DIO_CUSTOM_EVENT
+                               code:GADErrorInvalidArgument
+                           userInfo:@{NSLocalizedDescriptionKey: message}];
+}
+
+- (BOOL)isBannerPlacement:(DIOPlacement *)placement {
+    if ([placement isKindOfClass:DIOInterswipePlacement.class]) {
+        return NO;
+    }
+    return [placement isKindOfClass:DIOBannerPlacement.class]
+        || [placement isKindOfClass:DIOInFeedPlacement.class]
+        || [placement isKindOfClass:DIOInterscrollerPlacement.class]
+        || [placement isKindOfClass:DIOInlinePlacement.class];
+}
+
 - (void)loadBannerForAdConfiguration:(GADMediationBannerAdConfiguration *)adConfiguration
                    completionHandler:(GADMediationBannerLoadCompletionHandler)completionHandler {
 
@@ -134,6 +152,11 @@ static NSString *const PLACEMENT_ID = @"placementID";
     if (!placement) {
         NSError *error = [NSError errorWithDomain:DIO_CUSTOM_EVENT code:GADErrorInvalidArgument userInfo:nil];
         completionHandler(nil, error);
+        return;
+    }
+
+    if (![self isBannerPlacement:placement]) {
+        completionHandler(nil, [self unsupportedPlacementError:placement placementID:placementID]);
         return;
     }
 
@@ -185,6 +208,7 @@ static NSString *const PLACEMENT_ID = @"placementID";
             UIViewController *topViewController = adConfiguration.topViewController;
 
             if(topViewController == nil) {
+                [ad finish];
                 NSError *error = [NSError errorWithDomain:DIO_CUSTOM_EVENT code:GADErrorInternalError userInfo:nil];
                 strongSelf.inlineDelegate = completionHandler(nil, error);
                 return;
@@ -195,9 +219,10 @@ static NSString *const PLACEMENT_ID = @"placementID";
         } else if ([type isEqual:BANNER]){
             strongSelf.adView.frame = CGRectMake(0, 0, 320, 50);
         }
-        else if ([type isEqual:INFEED] || [type isEqual:MEDIUMRECTANGLE]){
+        else if ([type isEqual:INFEED]){
             strongSelf.adView.frame = CGRectMake(0, 0, 300, 250);
         } else {
+            [ad finish];
             strongSelf.inlineDelegate = completionHandler(nil, [NSError errorWithDomain:DIO_CUSTOM_EVENT code:GADErrorMediationAdapterError userInfo:nil]);
             return;
         }
@@ -246,6 +271,11 @@ static NSString *const PLACEMENT_ID = @"placementID";
         return;
     }
 
+    if (![placement isKindOfClass:DIOInterstitialPlacement.class]) {
+        completionHandler(nil, [self unsupportedPlacementError:placement placementID:placementID]);
+        return;
+    }
+
     DIOAdRequest *request = [self resolveAdRequestForPlacement:placement config:adConfiguration];
 
     __weak typeof(self) weakSelf = self;
@@ -270,6 +300,10 @@ static NSString *const PLACEMENT_ID = @"placementID";
 #pragma mark GADMediationInterstitialAd implementation
 - (void)presentFromViewController:(nonnull UIViewController *)viewController {
     if(!self.dioInterstitialAd) {
+        NSError *error = [NSError errorWithDomain:DIO_CUSTOM_EVENT
+                                             code:GADErrorInternalError
+                                         userInfo:@{NSLocalizedDescriptionKey: @"Ad is not loaded"}];
+        [self.interstitialDelegate didFailToPresentWithError:error];
         return;
     }
     __weak typeof(self) weakSelf = self;
@@ -293,11 +327,11 @@ static NSString *const PLACEMENT_ID = @"placementID";
                 [strongSelf.interstitialDelegate reportClick];
                 break;
             case DIOAdEventOnClosed:
-            case DIOAdEventOnAdCompleted:
                 [strongSelf.interstitialDelegate willDismissFullScreenView];
                 [strongSelf.interstitialDelegate didDismissFullScreenView];
                 break;
             case DIOAdEventOnAdStarted:
+            case DIOAdEventOnAdCompleted:
             case DIOAdEventOnSwipedOut:
             case DIOAdEventOnSnapped:
             case DIOAdEventOnMuted:

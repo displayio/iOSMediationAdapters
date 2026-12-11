@@ -92,6 +92,12 @@ NSString * const kDIOShowTapHintKey = @"DIO_SHOW_TAP_HINT";
                 completion(nil, [strongSelf dioErrorWithMessage:@"Placement not found"]);
                 return;
             }
+            if (![strongSelf supportsPlacement:placement]) {
+                NSString *message = [NSString stringWithFormat:@"Placement %@ (%@) is not supported for this ad format",
+                                     placementId, NSStringFromClass(placement.class)];
+                completion(nil, [strongSelf dioErrorWithMessage:message]);
+                return;
+            }
 
             NSDictionary *localParams = strongSelf.waterfallItem.unitManager.localParams;
             [strongSelf applyInterscrollerOptions:cfg localParams:localParams toPlacement:placement];
@@ -211,6 +217,10 @@ static NSMutableArray<void (^)(BOOL)> *sPendingInit = nil;
 #pragma mark - Shared lifecycle
 
 - (void)onAdLoaded:(DIOAd *)ad { }
+
+- (BOOL)supportsPlacement:(DIOPlacement *)placement {
+    return NO;
+}
 
 - (BOOL)isReady {
     return self.loadedAd != nil;

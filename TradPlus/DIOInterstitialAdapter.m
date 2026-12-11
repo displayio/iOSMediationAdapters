@@ -2,6 +2,10 @@
 
 @implementation DIOInterstitialAdapter
 
+- (BOOL)supportsPlacement:(DIOPlacement *)placement {
+    return [placement isKindOfClass:[DIOInterstitialPlacement class]];
+}
+
 - (void)showAdFromRootViewController:(UIViewController *)rootViewController {
     if (!self.loadedAd) {
         [self AdShowFailWithError:[self dioErrorWithMessage:@"No ad to show"]];

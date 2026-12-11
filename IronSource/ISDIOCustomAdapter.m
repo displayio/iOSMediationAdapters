@@ -8,8 +8,6 @@
 #import "ISDIOCustomAdapter.h"
 #import <DIOSDK/DIOSDK.h>
 
-static NSString *const kDIOAdapterVersion = @"4.8.1";
-
 @implementation ISDIOCustomAdapter
 
 - (void)init:(ISAdData*)adData delegate:(id<ISNetworkInitializationDelegate>)delegate {
@@ -37,7 +35,7 @@ static NSString *const kDIOAdapterVersion = @"4.8.1";
 }
 
 - (NSString*)adapterVersion {
-    return kDIOAdapterVersion;
+    return [[DIOController sharedInstance] getSDKVersion];
 }
 
 @end

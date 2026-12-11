@@ -19,6 +19,8 @@ extern NSString * const kDIOShowTapHintKey;  // "DIO_SHOW_TAP_HINT"  NSNumber (B
 /// Format-specific setup right after a DIO ad is received (banner overrides for size + event handler).
 - (void)onAdLoaded:(DIOAd *)ad;
 
+- (BOOL)supportsPlacement:(DIOPlacement *)placement;
+
 - (NSError *)dioErrorWithMessage:(NSString *)message;
 
 @end
